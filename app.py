@@ -28,44 +28,46 @@ def inject_custom_css():
         html, body, [class*="css"] { font-family: 'Inter', sans-serif; }
 
         .stApp {
-            background: #060d12 !important;
-            position: relative;
-            overflow-x: hidden;
+            background-color: #060d12 !important;
+            background-image:
+                radial-gradient(ellipse 600px 400px at 90% -10%, rgba(0,212,170,0.12), transparent),
+                radial-gradient(ellipse 500px 350px at -5% 90%, rgba(61,122,184,0.10), transparent),
+                radial-gradient(ellipse 300px 300px at 50% 50%, rgba(231,76,60,0.04), transparent);
         }
 
-        /* ── Ambient background ── */
-        .ambient-wrap {
-            position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+        /* Contenu toujours au-dessus du decor */
+        [data-testid="stAppViewContainer"] { background: transparent !important; }
+        [data-testid="stHeader"] { background: transparent !important; }
+        [data-testid="stMain"] {
+            position: relative !important;
+            z-index: 2 !important;
         }
-        .orb {
-            position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.35;
-            animation: orbFloat 12s ease-in-out infinite alternate;
+        [data-testid="stMain"] .block-container {
+            position: relative !important;
+            z-index: 2 !important;
+            padding-top: 1.5rem !important;
         }
-        .orb-1 { width: 420px; height: 420px; background: #00d4aa; top: -120px; right: -80px; }
-        .orb-2 { width: 360px; height: 360px; background: #3d7ab8; bottom: 60px; left: -100px; animation-delay: -4s; }
-        .orb-3 { width: 280px; height: 280px; background: #e74c3c; top: 40%; left: 45%; opacity: 0.12; animation-delay: -7s; }
-
-        @keyframes orbFloat {
-            0%   { transform: translate(0, 0) scale(1); }
-            100% { transform: translate(30px, -20px) scale(1.08); }
-        }
-
-        .wave-layer {
-            position: absolute; bottom: 0; left: 0; width: 200%; height: 140px;
-        }
-        .wave-layer svg { width: 100%; height: 100%; }
-        .wave-path {
-            fill: rgba(0, 212, 170, 0.04);
-            animation: waveMove 18s linear infinite;
-        }
-        .wave-path-2 { fill: rgba(61, 122, 184, 0.05); animation: waveMove 24s linear infinite reverse; }
-
-        @keyframes waveMove {
-            0%   { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
+        [data-testid="stSidebar"] {
+            position: relative !important;
+            z-index: 3 !important;
         }
 
-        [data-testid="stMain"], [data-testid="stSidebar"] { position: relative; z-index: 1; }
+        /* Decor vagues en bas — CSS pur, sans overlay HTML */
+        [data-testid="stAppViewContainer"]::after {
+            content: '';
+            position: fixed;
+            bottom: 0; left: 0; right: 0;
+            height: 80px;
+            background: linear-gradient(180deg, transparent, rgba(0,212,170,0.04));
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Forcer lisibilite theme clair si jamais actif */
+        [data-testid="stMain"] .stMarkdown,
+        [data-testid="stMain"] [data-testid="stMarkdownContainer"] {
+            color: #b8c8d4 !important;
+        }
 
         /* ── Sidebar ── */
         [data-testid="stSidebar"] {
@@ -106,8 +108,8 @@ def inject_custom_css():
             font-family: 'Space Grotesk', sans-serif !important;
             font-size: 2rem !important; font-weight: 700 !important;
             letter-spacing: -0.03em; margin: 0 0 0.35rem 0 !important;
-            background: linear-gradient(135deg, #fff 30%, #00d4aa);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            color: #ffffff !important;
+            -webkit-text-fill-color: #ffffff !important;
         }
         .hero-banner p { color: #7a929e !important; font-size: 0.92rem !important; margin: 0 !important; }
         .hero-badge {
@@ -293,10 +295,17 @@ def inject_custom_css():
         [data-testid="stFormSubmitButton"] button p { background: linear-gradient(135deg, #00d4aa, #00b894) !important; color: #041018 !important; font-weight: 700 !important; border: none !important; border-radius: 10px !important; }
 
         /* ── Alerts streamlit ── */
-        [data-testid="stAlert"][kind="success"] { background: rgba(0,212,170,0.08) !important; border: 1px solid rgba(0,212,170,0.2) !important; }
+        [data-testid="stAlert"] { border-radius: 10px !important; }
+        [data-testid="stAlert"] p,
+        [data-testid="stAlert"] [data-testid="stMarkdownContainer"] p {
+            color: #dce4ea !important;
+        }
+        [data-testid="stAlert"][kind="success"] { background: rgba(0,212,170,0.12) !important; border: 1px solid rgba(0,212,170,0.25) !important; }
         [data-testid="stAlert"][kind="success"] p { color: #a8f5e0 !important; }
-        [data-testid="stAlert"][kind="warning"] { background: rgba(255,165,2,0.08) !important; border: 1px solid rgba(255,165,2,0.2) !important; }
+        [data-testid="stAlert"][kind="warning"] { background: rgba(255,165,2,0.12) !important; border: 1px solid rgba(255,165,2,0.25) !important; }
         [data-testid="stAlert"][kind="warning"] p { color: #ffeaa7 !important; }
+        [data-testid="stAlert"][kind="info"] { background: rgba(61,122,184,0.12) !important; border: 1px solid rgba(61,122,184,0.25) !important; }
+        [data-testid="stAlert"][kind="info"] p { color: #c8e6ff !important; }
 
         /* ── Tables markdown ── */
         .stMarkdown table { width: 100%; border-collapse: collapse; }
@@ -316,23 +325,10 @@ def inject_custom_css():
     )
 
 
-def render_ambient_background():
-    st.markdown(
-        """
-        <div class="ambient-wrap">
-            <div class="orb orb-1"></div>
-            <div class="orb orb-2"></div>
-            <div class="orb orb-3"></div>
-            <div class="wave-layer">
-                <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-                    <path class="wave-path" d="M0,60 C240,120 480,0 720,60 C960,120 1200,0 1440,60 L1440,120 L0,120 Z"/>
-                    <path class="wave-path-2" d="M0,80 C360,20 720,100 1080,50 C1260,30 1380,70 1440,60 L1440,120 L0,120 Z"/>
-                </svg>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+def _ensure_results(transactions: list[dict]) -> None:
+    """Lance l'analyse automatiquement si pas encore faite."""
+    if transactions and "results" not in st.session_state:
+        st.session_state["results"] = detect_fraud(transactions)
 
 
 def render_kpi_grid(total: int, alerts: int, volume: float, risk: float) -> None:
@@ -1045,7 +1041,6 @@ def main() -> None:
     )
 
     inject_custom_css()
-    render_ambient_background()
 
     if "page" not in st.session_state:
         st.session_state["page"] = "dashboard"
@@ -1072,8 +1067,9 @@ def main() -> None:
 
         if transactions:
             st.session_state["transactions"] = transactions
+            _ensure_results(transactions)
 
-            if st.button("Lancer l'analyse IA", type="primary", use_container_width=True):
+            if st.button("Relancer l'analyse IA", type="primary", use_container_width=True):
                 with st.spinner("Analyse en cours..."):
                     try:
                         st.session_state["results"] = detect_fraud(transactions)
@@ -1094,9 +1090,10 @@ def main() -> None:
         return
 
     render_hero()
+    _ensure_results(transactions)
 
     if "results" not in st.session_state:
-        st.warning("Cliquez sur **Lancer l'analyse IA** dans la barre laterale.")
+        st.warning("Analyse en cours ou erreur de chargement.")
         return
 
     render_page(st.session_state["page"], transactions, st.session_state["results"])
